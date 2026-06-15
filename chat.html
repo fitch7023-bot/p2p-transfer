@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <h3 id="status">正在寻找连接路径...</h3>
+    <input type="text" id="msg" placeholder="输入内容">
+    <button onclick="send()">发送</button>
+    <div id="log"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script>
+        // 关键点：为了让两个人能连上，你们需要输入同一个随机ID，比如 "my-secret-id-999"
+        const myId = prompt("请输入房间名 (输入一样的房间名即可连接):", "room-123");
+        
+        const peer = new Peer(myId, { 
+            host: '0.peerjs.com', 
+            port: 443, 
+            secure: true 
+        });
+        
+        let conn;
+
+        peer.on('open', (id) => {
+            document.getElementById('status').innerText = "已进入房间: " + id;
+        });
+
+        // 自动连接逻辑
+        peer.on('open', () => {
+            conn = peer.connect(myId);
+            setupConn();
+        });
+
+        peer.on('connection', (c) => { conn = c; setupConn(); });
+
+        function setupConn() {
+            if(!conn) return;
+            conn.on('data', (data) => { document.getElementById('log').innerHTML += `<p>对方: ${data}</p>`; });
+            conn.on('open', () => alert("连接成功，可以直接传文件！"));
+        }
+
+        function send() {
+            const val = document.getElementById('msg').value;
+            conn.send(val);
+        }
+    </script>
+</body>
+</html>
